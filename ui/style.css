@@ -2,7 +2,7 @@
   font-family: 'Vazirmatn';
   src: url('fonts/Vazirmatn.woff2') format('woff2');
   font-weight: 100 900;
-  font-display: block;
+  font-display: swap;
 }
 
 :root {
@@ -57,6 +57,18 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+.startup-screen {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: var(--bg); color: var(--text);
+}
+.startup-brand { display: grid; justify-items: center; gap: 8px; }
+.startup-mark {
+  width: 54px; height: 54px; display: grid; place-items: center; border-radius: 17px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+  font-size: 30px; font-weight: 800; box-shadow: 0 10px 24px -8px var(--accent);
+}
+.startup-title { font-size: 22px; font-weight: 800; }
+.startup-caption { color: var(--muted); font-size: 12px; }
 body {
   font-family: var(--font);
   background: var(--bg);
@@ -228,7 +240,7 @@ canvas { width: 100%; display: block; }
 .tx-note { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tx-amt { font-weight: 700; font-size: 15px; direction: ltr; white-space: nowrap; }
 .tx-amt.income { color: var(--income); }
-.tx-amt.expense { color: var(--text); }
+.tx-amt.expense { color: var(--expense); }
 .tx-date { color: var(--muted); font-size: 12px; min-width: 76px; text-align: end; }
 .tx-actions { display: flex; gap: 2px; opacity: 0; max-width: 0; overflow: hidden; transition: opacity .15s, max-width .2s; }
 .tx:hover .tx-actions { opacity: 1; max-width: 80px; }

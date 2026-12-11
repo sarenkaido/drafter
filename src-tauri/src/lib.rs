@@ -197,6 +197,35 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .manage(LastBackup(Mutex::new(String::new())))
+        .setup(|app| {
+            #[cfg(desktop)]
+            if let Some(window) = app.get_webview_window("main") {
+                let state_file = app.path().app_data_dir().ok().map(|dir| dir.join("window-state.json"));
+                if let Some(path) = state_file.as_ref() {
+                    let was_maximized = fs::read_to_string(path)
+                        .ok()
+                        .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
+                        .and_then(|value| value.get("maximized").and_then(Value::as_bool))
+                        .unwrap_or(false);
+                    if was_maximized {
+                        let _ = window.maximize();
+                    }
+                    let event_window = window.clone();
+                    let path = path.clone();
+                    window.on_window_event(move |event| {
+                        if matches!(event, tauri::WindowEvent::Resized(_) | tauri::WindowEvent::CloseRequested { .. }) {
+                            if let Ok(maximized) = event_window.is_maximized() {
+                                if let Some(parent) = path.parent() {
+                                    let _ = fs::create_dir_all(parent);
+                                }
+                                let _ = fs::write(&path, json!({ "maximized": maximized }).to_string());
+                            }
+                        }
+                    });
+                }
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![load_data, save_data, export_file, import_file, open_data_folder])
         .run(tauri::generate_context!())
         .expect("error while running Daftar");
