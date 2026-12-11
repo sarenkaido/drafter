@@ -271,8 +271,8 @@ pub fn run() {
                 use tauri::menu::{Menu, MenuItem};
                 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 
-                let show = MenuItem::with_id(app, "show", "نمایش دفتر", true, None::<tauri::accelerator::Accelerator>)?;
-                let quit = MenuItem::with_id(app, "quit", "خروج کامل", true, None::<tauri::accelerator::Accelerator>)?;
+                let show = MenuItem::with_id(app, "show", "نمایش دفتر", true, None::<&str>)?;
+                let quit = MenuItem::with_id(app, "quit", "خروج کامل", true, None::<&str>)?;
                 let menu = Menu::with_items(app, &[&show, &quit])?;
                 let mut tray = TrayIconBuilder::new()
                     .menu(&menu)
