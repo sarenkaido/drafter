@@ -583,7 +583,7 @@
     });
     const rows = MONTHS.map((mn, i) => `<tr class="${y === today.y && i + 1 === today.m ? 'cur' : ''}"><td>${mn}</td><td class="n up">${ti[i] ? num(ti[i]) : '—'}</td><td class="n down">${te[i] ? num(te[i]) : '—'}</td><td class="n ${ti[i] - te[i] < 0 ? 'down' : ''}">${ti[i] || te[i] ? num(ti[i] - te[i]) : '—'}</td></tr>`).join('');
     const SI = ti.reduce((a, b) => a + b, 0), SE = te.reduce((a, b) => a + b, 0);
-    $('#yearTable').innerHTML = `<tr><th>${t('month')}</th><th>${t('income')}</th><th>${t('expense')}</th><th>${t('balance')}</th></tr>${rows}<tr><td>${t('total')}</td><td class="n up">${num(SI)}</td><td class="n down">${num(SE)}</td><td class="n">${num(SI - SE)}</td></tr>`;
+    $('#yearTable').innerHTML = `<thead><tr><th scope="col">${t('month')}</th><th scope="col">${t('income')}</th><th scope="col">${t('expense')}</th><th scope="col">${t('report.netBalance')}</th></tr></thead><tbody>${rows}<tr><td>${t('total')}</td><td class="n up">${num(SI)}</td><td class="n down">${num(SE)}</td><td class="n">${num(SI - SE)}</td></tr></tbody>`;
     const top = Object.entries(catSum).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const mx = top[0]?.[1] || 1;
     $('#yearTopCats').innerHTML = top.length ? top.map(([id, v]) => {
@@ -618,6 +618,24 @@
 
   // ---------- transaction modal ----------
   const tm = { editing: null, type: 'expense', cat: null, date: Cal.todayISO(), dp: null };
+  function updateNoteSuggestions() {
+    const ranked = new Map();
+    state.data.transactions.forEach(tx => {
+      const note = String(tx.note || '').trim();
+      if (!note) return;
+      const current = ranked.get(note) || { count: 0, latest: 0, relevant: false };
+      current.count++;
+      current.latest = Math.max(current.latest, Number(tx.createdAt) || 0);
+      current.relevant ||= tx.type === tm.type && tx.categoryId === tm.cat;
+      ranked.set(note, current);
+    });
+    const options = [...ranked.entries()]
+      .sort((a, b) => Number(b[1].relevant) - Number(a[1].relevant) || b[1].count - a[1].count || b[1].latest - a[1].latest)
+      .slice(0, 12)
+      .map(([note]) => `<option value="${esc(note)}"></option>`)
+      .join('');
+    $('#txNoteSuggestions').innerHTML = options;
+  }
   function setTxType(tp) {
     tm.type = tp;
     $('#txType').dataset.type = tp;
@@ -707,6 +725,7 @@
     amountInput.inputMode = decs() ? 'decimal' : 'numeric';
     tm.cat = tx ? tx.categoryId : null;
     setTxType(tx ? tx.type : (tm.lastType || 'expense'));
+    updateNoteSuggestions();
     // default date: today, or the 1st of the viewed month if viewing another month
     const today = TD();
     const viewingCur = state.month.y === today.y && state.month.m === today.m;
@@ -930,6 +949,8 @@
     applyLang();
     applyTheme();
     resetToToday();
-    document.fonts.ready.then(() => { go('dashboard'); if (!state.data.settings.onboarded) showWelcome(); });
+    go('dashboard');
+    if (!state.data.settings.onboarded) showWelcome();
+    $('#startupScreen')?.remove();
   })();
 })();
