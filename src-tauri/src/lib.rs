@@ -168,7 +168,7 @@ fn percent_decode(s: &str) -> String {
 fn windows_hello_available() -> Result<bool, String> {
     use windows::Security::Credentials::UI::{UserConsentVerifier, UserConsentVerifierAvailability};
     let operation = UserConsentVerifier::CheckAvailabilityAsync().map_err(|e| e.to_string())?;
-    let availability = operation.get().map_err(|e| e.to_string())?;
+    let availability = operation.join().map_err(|e| e.to_string())?;
     Ok(availability == UserConsentVerifierAvailability::Available)
 }
 
@@ -194,7 +194,7 @@ fn windows_hello_verify(window: tauri::WebviewWindow) -> Result<bool, String> {
     let operation: IAsyncOperation<UserConsentVerificationResult> =
         unsafe { interop.RequestVerificationForWindowAsync(hwnd, &message) }
             .map_err(|e| e.to_string())?;
-    let result = operation.get().map_err(|e| e.to_string())?;
+    let result = operation.join().map_err(|e| e.to_string())?;
     Ok(result == UserConsentVerificationResult::Verified)
 }
 
