@@ -549,3 +549,8 @@ select {
 .table-wrap{overflow-x:auto}
 #financePanel .table{min-width:650px}
 #financePanel .btn{padding:6px 10px;font-size:12px}
+
+#financeLockScreen{display:none;position:fixed;inset:0;z-index:10000;background:var(--bg);align-items:center;justify-content:center;padding:20px}
+#financeLockScreen.visible{display:flex}
+#financeLockScreen .card{width:min(420px,100%);display:grid;gap:14px}
+#financePinInput{padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
