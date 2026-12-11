@@ -97,7 +97,26 @@
       inp.classList.toggle('show', s.currency === 'custom');
       inp.value = s.currencyLabel || '';
     };
-    sel.onchange = () => { state.data.settings.currency = sel.value; inp.classList.toggle('show', sel.value === 'custom'); if (sel.value === 'custom') inp.focus(); onChange(); };
+    sel.onchange = () => {
+      const previous = state.data.settings.currency;
+      const next = sel.value;
+      if (previous !== next && ['toman', 'rial'].includes(previous) && ['toman', 'rial'].includes(next)) {
+        const factor = previous === 'rial' ? 0.1 : 10;
+        const monetaryKeys = new Set(['amount', 'total', 'limit', 'price']);
+        for (const key of ['transactions', 'installments', 'budgets', 'checks', 'debts', 'assets']) {
+          for (const row of (state.data[key] || [])) {
+            for (const field of monetaryKeys) {
+              if (typeof row[field] === 'number' && Number.isFinite(row[field])) row[field] = Math.round(row[field] * factor * 100) / 100;
+            }
+          }
+        }
+        toast(next === 'toman' ? 'همه مبالغ از ریال به تومان تبدیل شدند.' : 'همه مبالغ از تومان به ریال تبدیل شدند.');
+      }
+      state.data.settings.currency = next;
+      inp.classList.toggle('show', next === 'custom');
+      if (next === 'custom') inp.focus();
+      onChange();
+    };
     inp.oninput = () => { state.data.settings.currencyLabel = cleanLabel(inp.value); onChange(); };
     return sync;
   }
