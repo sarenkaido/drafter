@@ -216,6 +216,8 @@
       lang: s.lang === 'en' ? 'en' : s.lang === 'fa' ? 'fa' : undefined,
       calendar: s.calendar === 'gregorian' ? 'gregorian' : s.calendar === 'jalali' ? 'jalali' : undefined,
       onboarded: typeof s.onboarded === 'boolean' ? s.onboarded : undefined,
+      pinSalt: typeof s.pinSalt === 'string' ? s.pinSalt.slice(0,200) : undefined,
+      pinHash: typeof s.pinHash === 'string' ? s.pinHash.slice(0,200) : undefined,
     };
     const ids = new Set();
     const categories = [];
@@ -241,7 +243,15 @@
         createdAt: Number.isFinite(Number(x.createdAt)) ? Number(x.createdAt) : 0,
       });
     }
-    return { version: 1, settings, categories, transactions };
+    const safeRows = key => Array.isArray(d[key]) ? d[key].filter(x => x && typeof x === 'object').slice(0, 5000).map(x => {
+      const row = { id: SAFE_ID.test(String(x.id)) ? String(x.id) : uid() };
+      for (const k of ['title','due','kind','status','unit']) if (typeof x[k] === 'string') row[k] = x[k].slice(0, 120);
+      for (const k of ['total','count','paid','limit','amount','quantity','price']) if (Number.isFinite(Number(x[k])) && Number(x[k]) >= 0 && Number(x[k]) <= 1e15) row[k] = Number(x[k]);
+      return row;
+    }) : [];
+    return { version: 1, settings, categories, transactions,
+      installments: safeRows('installments'), budgets: safeRows('budgets'),
+      checks: safeRows('checks'), debts: safeRows('debts'), assets: safeRows('assets') };
   }
 
   // ---------- state ----------
