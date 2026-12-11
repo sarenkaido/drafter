@@ -181,19 +181,15 @@ fn windows_hello_available() -> Result<bool, String> {
 #[cfg(windows)]
 #[tauri::command]
 fn windows_hello_verify(window: tauri::WebviewWindow) -> Result<bool, String> {
-    use windows::core::{factory, HSTRING};
+    use windows::core::HSTRING;
     use windows::Security::Credentials::UI::{UserConsentVerifier, UserConsentVerificationResult};
-    use windows::Win32::System::WinRT::IUserConsentVerifierInterop;
 
-    let hwnd = window.hwnd().map_err(|e| e.to_string())?;
-    let interop: IUserConsentVerifierInterop = unsafe {
-        factory::<UserConsentVerifier, IUserConsentVerifierInterop>()
-    }.map_err(|e| e.to_string())?;
+    let _ = window;
     let message = HSTRING::from("برای باز کردن دفتر، هویت خود را با Windows Hello تأیید کنید.");
-    let operation: windows::core::IAsyncOperation<UserConsentVerificationResult> =
-        unsafe { interop.RequestVerificationForWindowAsync(hwnd, &message) }
-            .map_err(|e| e.to_string())?;
-    let result = operation.join().map_err(|e| e.to_string())?;
+    let result = UserConsentVerifier::RequestVerificationAsync(&message)
+        .map_err(|e| e.to_string())?
+        .join()
+        .map_err(|e| e.to_string())?;
     Ok(result == UserConsentVerificationResult::Verified)
 }
 
