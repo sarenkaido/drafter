@@ -162,6 +162,47 @@ fn percent_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).to_string()
 }
 
+// Windows Hello integration for desktop Windows builds.
+#[cfg(windows)]
+#[tauri::command]
+fn windows_hello_available() -> Result<bool, String> {
+    use windows::Security::Credentials::UI::{UserConsentVerifier, UserConsentVerifierAvailability};
+    let operation = UserConsentVerifier::CheckAvailabilityAsync().map_err(|e| e.to_string())?;
+    let availability = operation.get().map_err(|e| e.to_string())?;
+    Ok(availability == UserConsentVerifierAvailability::Available)
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_hello_available() -> Result<bool, String> {
+    Ok(false)
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_hello_verify(window: tauri::WebviewWindow) -> Result<bool, String> {
+    use windows::core::{factory, HSTRING};
+    use windows::Foundation::IAsyncOperation;
+    use windows::Security::Credentials::UI::{UserConsentVerifier, UserConsentVerificationResult};
+    use windows::Win32::System::WinRT::IUserConsentVerifierInterop;
+
+    let hwnd = window.hwnd().map_err(|e| e.to_string())?;
+    let interop: IUserConsentVerifierInterop = factory::<UserConsentVerifier, IUserConsentVerifierInterop>()
+        .map_err(|e| e.to_string())?;
+    let message = HSTRING::from("برای باز کردن دفتر، هویت خود را با Windows Hello تأیید کنید.");
+    let operation: IAsyncOperation<UserConsentVerificationResult> =
+        unsafe { interop.RequestVerificationForWindowAsync(hwnd, &message) }
+            .map_err(|e| e.to_string())?;
+    let result = operation.get().map_err(|e| e.to_string())?;
+    Ok(result == UserConsentVerificationResult::Verified)
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_hello_verify() -> Result<bool, String> {
+    Ok(false)
+}
+
 #[tauri::command]
 fn open_data_folder(app: AppHandle) -> Result<(), String> {
     #[cfg(desktop)]
@@ -226,7 +267,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![load_data, save_data, export_file, import_file, open_data_folder])
+        .invoke_handler(tauri::generate_handler![load_data, save_data, export_file, import_file, open_data_folder, windows_hello_available, windows_hello_verify])
         .run(tauri::generate_context!())
         .expect("error while running Daftar");
 }
