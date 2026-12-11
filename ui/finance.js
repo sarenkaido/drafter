@@ -19,7 +19,7 @@
     const section=document.createElement('section'); section.className='view'; section.id='view-finance';
     section.innerHTML='<div class="card"><div class="card-head"><h3>مدیریت مالی پیشرفته</h3><span class="muted small">اطلاعات به‌صورت محلی ذخیره می‌شوند</span></div><div class="seg finance-tabs" id="financeTabs"></div><div id="financePanel" style="margin-top:18px"></div></div>';
     $('.main').appendChild(section);
-    b.onclick=()=>show('installments');
+    b.onclick=()=>ctx.go('finance');
     Object.entries(labels).forEach(([k,v])=>{const x=document.createElement('button');x.dataset.tab=k;x.textContent=v;$('#financeTabs').appendChild(x);x.onclick=()=>show(k);});
   }
   function save(){ctx.persist();ctx.render();}
@@ -64,6 +64,7 @@
     const salt=new Uint8Array(s.pinSalt.split(',').map(Number));const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);
     if(Array.from(new Uint8Array(bits)).join(',')!==s.pinHash){alert('رمز اشتباه است.');return;}alert('قفل آزمایشی باز شد.');
   }
-  function init(context){ctx=context;mount();const old=ctx.render;ctx.render=()=>{old();if(ctx.data&&ctx.view==='finance')show(active);};}
-  window.DaftarFinance={init};
+  function init(context){ctx=context;mount();}
+  function render(){show(active);}
+  window.DaftarFinance={init,render};
 })();
