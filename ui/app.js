@@ -344,6 +344,9 @@
     $$('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
     $('#langToggle').textContent = isFa() ? 'EN' : 'فا';
     $('#txAmount').placeholder = dg(0);
+    $('#txIntro').textContent = isFa() ? 'جزئیات تراکنش را وارد کنید؛ اطلاعات به‌صورت خودکار ذخیره می‌شود.' : 'Add the details below. Your changes are saved automatically.';
+    $('#txAmountCaption').textContent = isFa() ? 'مبلغ تراکنش' : 'Transaction amount';
+    $('#txCategoryHint').textContent = isFa() ? 'یک دسته را انتخاب کنید' : 'Choose a category';
   }
   function setLang(l) {
     const s = state.data.settings;
