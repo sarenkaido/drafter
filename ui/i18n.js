@@ -52,7 +52,7 @@ window.I18N = {
     'cur.customPh': 'مثلاً لیر',
     'cur.groupLocal': 'ایران',
     'cur.groupWorld': 'ارزهای دیگر',
-    'welcome.title': 'به Daftar خوش آمدید',
+    'welcome.title': 'به دفتر خوش آمدید',
     'welcome.text': 'قبل از شروع این سه مورد را انتخاب کنید. بعداً هم از تنظیمات قابل تغییرند.',
     'welcome.start': 'شروع',
     'cur.toman': 'تومان',
