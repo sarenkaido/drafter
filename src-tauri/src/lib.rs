@@ -205,7 +205,7 @@ fn open_data_folder(app: AppHandle) -> Result<(), String> {
     {
         let dir = data_dir(&app)?;
         app.opener()
-            .open_path(dir.to_string_lossy().to_string(), None)
+            .open_path(dir.to_string_lossy().to_string(), None::<String>)
             .map_err(|e| e.to_string())
     }
     #[cfg(mobile)]
@@ -271,8 +271,8 @@ pub fn run() {
                 use tauri::menu::{Menu, MenuItem};
                 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 
-                let show = MenuItem::with_id(app, "show", "نمایش دفتر", true, None)?;
-                let quit = MenuItem::with_id(app, "quit", "خروج کامل", true, None)?;
+                let show = MenuItem::with_id(app, "show", "نمایش دفتر", true, None::<tauri::accelerator::Accelerator>)?;
+                let quit = MenuItem::with_id(app, "quit", "خروج کامل", true, None::<tauri::accelerator::Accelerator>)?;
                 let menu = Menu::with_items(app, &[&show, &quit])?;
                 let mut tray = TrayIconBuilder::new()
                     .menu(&menu)
