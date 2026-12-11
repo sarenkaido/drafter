@@ -19,8 +19,9 @@
     const section=document.createElement('section'); section.className='view'; section.id='view-finance';
     section.innerHTML='<div class="card"><div class="card-head"><h3>مدیریت مالی پیشرفته</h3><span class="muted small">اطلاعات به‌صورت محلی ذخیره می‌شوند</span></div><div class="seg finance-tabs" id="financeTabs"></div><div id="financePanel" style="margin-top:18px"></div></div>';
     $('.main').appendChild(section);
-    const lockScreen=document.createElement('div');lockScreen.id='financeLockScreen';lockScreen.innerHTML='<div class="card"><h2>دفتر قفل است</h2><p>برای ادامه رمز ورود را وارد کنید.</p><input id="financePinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="رمز ورود"><button class="btn primary" id="financeUnlock">باز کردن قفل</button><p id="financePinError" class="muted"></p></div>';document.body.appendChild(lockScreen);
+    const lockScreen=document.createElement('div');lockScreen.id='financeLockScreen';lockScreen.innerHTML='<div class="card"><h2>دفتر قفل است</h2><p>برای ادامه هویت خود را تأیید کنید.</p><button class="btn primary" id="financeHelloUnlock" style="display:none">ورود با Windows Hello</button><p id="financeHelloError" class="muted"></p><div class="muted" style="margin:12px 0">یا با رمز ورود ادامه دهید:</div><input id="financePinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="رمز ورود"><button class="btn primary" id="financeUnlock">باز کردن قفل</button><p id="financePinError" class="muted"></p></div>';document.body.appendChild(lockScreen);
     $('#financeUnlock').onclick=unlock;
+    initWindowsHello();
     $('#financePinInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
     b.onclick=()=>ctx.go('finance');
     Object.entries(labels).forEach(([k,v])=>{const x=document.createElement('button');x.dataset.tab=k;x.textContent=v;$('#financeTabs').appendChild(x);x.onclick=()=>show(k);});
@@ -52,14 +53,49 @@
     const panel=$('#financePanel');
     if(fields[key])panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3>'+labels[key]+'</h3><button class="btn primary" id="financeAdd">افزودن مورد</button></div>'+ (key==='budgets'?budgetView():table(key));
     else if(key==='reminders'){const r=reminders();panel.innerHTML='<h3>سررسیدهای ۳۰ روز آینده</h3>'+ (r.length?r.map(x=>'<p>'+esc(x.kind)+' · '+esc(x.title)+' — '+esc(x.due)+' ('+(x.days===0?'امروز':fa(x.days)+' روز دیگر')+')</p>').join(''):'<p class="muted">سررسید نزدیکی ثبت نشده است.</p>')+'<button class="btn soft" id="notifyEnable">فعال‌سازی اعلان‌ها</button>'; }
-    else if(key==='security'){panel.innerHTML='<h3>قفل برنامه</h3><p class="muted">یک رمز عددی محلی برای قفل‌کردن صفحه تنظیم کنید. رمز به‌صورت هش‌شده ذخیره می‌شود.</p><button class="btn primary" id="pinSet">تنظیم / تغییر رمز</button><button class="btn soft" id="pinLock">قفل همین حالا</button><p class="muted">ورود بیومتریک هنوز در این نسخه فعال نیست؛ در دستگاه‌هایی که ورود بیومتریک بومی پشتیبانی نشود، رمز ورود همچنان روش جایگزین است.</p>'; }
+    else if(key==='security'){panel.innerHTML='<h3>قفل برنامه</h3><p class="muted">رمز عددی به‌صورت هش‌شده ذخیره می‌شود. در ویندوز می‌توانید Windows Hello را هم فعال کنید.</p><button class="btn primary" id="pinSet">تنظیم / تغییر رمز</button><button class="btn soft" id="pinLock">قفل همین حالا</button><div id="windowsHelloSettings" style="margin-top:14px"></div>'; }
     else {panel.innerHTML='<h3>بررسی به‌روزرسانی</h3><p class="muted" id="updateStatus">برای بررسی نسخه جدید به اینترنت نیاز است.</p><button class="btn primary" id="checkUpdate">بررسی نسخه جدید</button>'; }
     if($('#financeAdd'))$('#financeAdd').onclick=()=>add(key);
+    if(key==='security')setupWindowsHelloSettings();
     panel.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>remove(key,b.dataset.del));
     $('#notifyEnable')?.addEventListener('click',async()=>{if(!('Notification'in window)){alert('اعلان سیستم در این دستگاه پشتیبانی نمی‌شود.');return;}const p=await Notification.requestPermission();if(p==='granted'){localStorage.setItem('daftar-reminders-enabled','1');notifyDueItems();alert('یادآوری‌ها فعال شدند. هنگام اجرای برنامه، سررسیدهای نزدیک به‌صورت خودکار بررسی می‌شوند؛ برای اعلان هنگام بسته بودن برنامه هنوز زمان‌بندی بومی لازم است.');}else alert('اجازه نمایش اعلان داده نشد.');});
     $('#pinSet')?.addEventListener('click',async()=>{const pin=prompt('رمز عددی حداقل ۴ رقمی را وارد کنید:');if(!pin)return;if(!/^\d{4,12}$/.test(pin)){alert('رمز باید ۴ تا ۱۲ رقم باشد.');return;}const salt=crypto.getRandomValues(new Uint8Array(16));const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);ctx.data.settings.pinSalt=Array.from(salt).join(',');ctx.data.settings.pinHash=Array.from(new Uint8Array(bits)).join(',');save();alert('رمز تنظیم شد.');});
     $('#pinLock')?.addEventListener('click',()=>lock());
     $('#checkUpdate')?.addEventListener('click',checkForUpdates);
+  }
+  const isWindows = /Windows/i.test(navigator.userAgent);
+  async function invokeNative(command){
+    const invoke=window.__TAURI__?.core?.invoke;
+    if(!invoke)throw new Error('رابط بومی برنامه در دسترس نیست.');
+    return invoke(command);
+  }
+  async function initWindowsHello(){
+    const button=$('#financeHelloUnlock');
+    if(!button||!isWindows)return;
+    try{
+      const available=await invokeNative('windows_hello_available');
+      if(available){button.style.display='inline-flex';button.onclick=async()=>{
+        button.disabled=true;$('#financeHelloError').textContent='در انتظار تأیید Windows Hello…';
+        try{const verified=await invokeNative('windows_hello_verify');if(verified){$('#financeLockScreen').classList.remove('visible');$('#financeHelloError').textContent='';}else $('#financeHelloError').textContent='تأیید انجام نشد؛ می‌توانید با رمز ورود ادامه دهید.';}
+        catch(e){$('#financeHelloError').textContent='Windows Hello در دسترس نیست؛ با رمز ورود وارد شوید.';}
+        finally{button.disabled=false;}
+      };}
+    }catch(e){/* PIN remains available if the native API is unavailable. */}
+  }
+  async function setupWindowsHelloSettings(){
+    const host=$('#windowsHelloSettings');if(!host||!isWindows)return;
+    host.innerHTML='<p class="muted">در حال بررسی Windows Hello…</p>';
+    try{
+      const available=await invokeNative('windows_hello_available');
+      host.innerHTML=available
+        ? '<p>Windows Hello روی این دستگاه آماده استفاده است.</p><button class="btn soft" id="helloTest">آزمایش ورود بیومتریک</button><p class="muted" id="helloTestStatus"></p>'
+        : '<p class="muted">Windows Hello تنظیم نشده یا روی این دستگاه در دسترس نیست. از تنظیمات Windows گزینه Sign-in options را بررسی کنید؛ رمز دفتر همچنان فعال است.</p>';
+      $('#helloTest')?.addEventListener('click',async()=>{
+        const status=$('#helloTestStatus');status.textContent='در انتظار تأیید…';
+        try{status.textContent=(await invokeNative('windows_hello_verify'))?'تأیید Windows Hello موفق بود.':'تأیید لغو شد یا ناموفق بود.';}
+        catch(e){status.textContent='خطا در اجرای Windows Hello؛ رمز دفتر همچنان قابل استفاده است.';}
+      });
+    }catch(e){host.innerHTML='<p class="muted">امکان بررسی Windows Hello وجود ندارد؛ ورود با رمز فعال است.</p>';}
   }
   async function verifyPin(pin){
     const s=ctx.data.settings;if(!s.pinHash||!/^\d{4,12}$/.test(pin))return false;
