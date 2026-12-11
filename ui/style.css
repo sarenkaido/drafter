@@ -541,3 +541,16 @@ select {
 .welcome .cur-pick { justify-content: stretch; }
 .welcome .cur-pick select { flex: 1; }
 .btn.wide { flex: 1; justify-content: center; }
+
+/* Finance tools */
+.finance-tabs{display:flex;gap:6px;flex-wrap:wrap;overflow-x:auto}
+.finance-tabs button{border:1px solid var(--border);background:transparent;color:var(--text);padding:8px 12px;border-radius:10px;white-space:nowrap}
+.finance-tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.table-wrap{overflow-x:auto}
+#financePanel .table{min-width:650px}
+#financePanel .btn{padding:6px 10px;font-size:12px}
+
+#financeLockScreen{display:none;position:fixed;inset:0;z-index:10000;background:var(--bg);align-items:center;justify-content:center;padding:20px}
+#financeLockScreen.visible{display:flex}
+#financeLockScreen .card{width:min(420px,100%);display:grid;gap:14px}
+#financePinInput{padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
