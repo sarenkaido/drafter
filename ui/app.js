@@ -348,7 +348,7 @@
   $('#langToggle').onclick = () => setLang(isFa() ? 'en' : 'fa');
 
   // ---------- navigation ----------
-  const TITLES = { dashboard: 'nav.dashboard', transactions: 'nav.transactions', categories: 'nav.categories', reports: 'nav.reports', settings: 'nav.settings' };
+  const TITLES = { finance: 'امور مالی', dashboard: 'nav.dashboard', transactions: 'nav.transactions', categories: 'nav.categories', reports: 'nav.reports', settings: 'nav.settings' };
   function go(view, fromHistory = false) {
     if (!fromHistory && view !== state.view) {
       if (state.view === 'dashboard') history.pushState({ view }, '');
@@ -401,6 +401,7 @@
     if (state.view === 'categories') renderCategories();
     if (state.view === 'reports') renderReports();
     if (state.view === 'settings') renderSettings();
+    if (state.view === 'finance') window.DaftarFinance?.render();
   }
 
   function txRow(tx, showDate = true) {
@@ -951,7 +952,7 @@
     resetToToday();
     go('dashboard');
     if (!state.data.settings.onboarded) showWelcome();
-    window.DaftarFinance?.init({ data: state.data, persist, render });
+    window.DaftarFinance?.init({ data: state.data, persist, render, go: (v) => go(v), get view() { return state.view; } });
     $('#startupScreen')?.remove();
   })();
 })();
