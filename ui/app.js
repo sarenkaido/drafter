@@ -951,6 +951,7 @@
     resetToToday();
     go('dashboard');
     if (!state.data.settings.onboarded) showWelcome();
+    window.DaftarFinance?.init({ data: state.data, persist, render });
     $('#startupScreen')?.remove();
   })();
 })();
