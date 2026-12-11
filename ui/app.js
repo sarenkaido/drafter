@@ -344,6 +344,9 @@
     $$('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
     $('#langToggle').textContent = isFa() ? 'EN' : 'فا';
     $('#txAmount').placeholder = dg(0);
+    $('#txIntro').textContent = isFa() ? 'جزئیات تراکنش را وارد کنید؛ اطلاعات به‌صورت خودکار ذخیره می‌شود.' : 'Add the details below. Your changes are saved automatically.';
+    $('#txAmountCaption').textContent = isFa() ? 'مبلغ تراکنش' : 'Transaction amount';
+    $('#txCategoryHint').textContent = isFa() ? 'یک دسته را انتخاب کنید' : 'Choose a category';
   }
   function setLang(l) {
     const s = state.data.settings;
@@ -563,9 +566,16 @@
           <div class="tx-ic" style="background:${c.color}22">${c.icon}</div>
           <div style="flex:1"><div class="nm">${esc(catName(c))}</div><div class="ct">${t('txTotal', dg(total))}</div></div>
           <div class="sm">${list.length ? money(sum(list, tp)) : '<span class="muted">—</span>'}</div>
+          <button class="cat-edit" type="button" data-edit-cat="${c.id}" aria-label="${esc(t('editCat'))}">✎ <span>${esc(t('editCat'))}</span></button>
         </div>`;
       }).join('');
-      box.querySelectorAll('.cat-row').forEach(r => r.onclick = () => openCatModal(state.data.categories.find(c => c.id === r.dataset.id)));
+      box.querySelectorAll('.cat-row').forEach(r => {
+        r.onclick = e => { if (e.target.closest('.cat-edit')) return; openCatModal(state.data.categories.find(c => c.id === r.dataset.id)); };
+      });
+      box.querySelectorAll('[data-edit-cat]').forEach(b => b.onclick = e => {
+        e.stopPropagation();
+        openCatModal(state.data.categories.find(c => c.id === b.dataset.editCat));
+      });
     });
     $('#pageSub').textContent = t('catSub', monthYear(state.month.y, state.month.m));
   }
