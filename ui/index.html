@@ -245,7 +245,7 @@
   <div class="overlay" id="txModal">
     <div class="modal tx-modal">
       <div class="modal-head">
-        <div><h3 id="txModalTitle"></h3><div class="muted small tx-intro">جزئیات تراکنش را وارد کنید؛ اطلاعات به‌صورت خودکار ذخیره می‌شود.</div></div>
+        <div><h3 id="txModalTitle"></h3><div class="muted small tx-intro" id="txIntro">جزئیات تراکنش را وارد کنید؛ اطلاعات به‌صورت خودکار ذخیره می‌شود.</div></div>
         <button class="icon-btn" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="type-switch" id="txType">
@@ -253,13 +253,13 @@
         <button data-v="income" data-i18n="income"></button>
         <span class="glider"></span>
       </div>
-      <div class="amount-panel"><div class="amount-caption">مبلغ تراکنش</div><div class="amount-box">
+      <div class="amount-panel"><div class="amount-caption" id="txAmountCaption">مبلغ تراکنش</div><div class="amount-box">
         <input id="txAmount" inputmode="numeric" placeholder="۰" autocomplete="off" />
         <span id="txUnit" class="muted"></span>
       </div>
       <div class="amount-words muted small" id="txWords"></div></div>
       <div class="field tx-category-field">
-        <div class="field-heading"><label data-i18n="field.category"></label><span class="muted tiny">یک دسته را انتخاب کنید</span></div>
+        <div class="field-heading"><label data-i18n="field.category"></label><span class="muted tiny" id="txCategoryHint">یک دسته را انتخاب کنید</span></div>
         <div class="chips" id="txCats"></div>
       </div>
       <div class="tx-detail-grid"><div class="row-2">
