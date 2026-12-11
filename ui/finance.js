@@ -19,6 +19,9 @@
     const section=document.createElement('section'); section.className='view'; section.id='view-finance';
     section.innerHTML='<div class="card"><div class="card-head"><h3>مدیریت مالی پیشرفته</h3><span class="muted small">اطلاعات به‌صورت محلی ذخیره می‌شوند</span></div><div class="seg finance-tabs" id="financeTabs"></div><div id="financePanel" style="margin-top:18px"></div></div>';
     $('.main').appendChild(section);
+    const lockScreen=document.createElement('div');lockScreen.id='financeLockScreen';lockScreen.innerHTML='<div class="card"><h2>دفتر قفل است</h2><p>برای ادامه رمز ورود را وارد کنید.</p><input id="financePinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="رمز ورود"><button class="btn primary" id="financeUnlock">باز کردن قفل</button><p id="financePinError" class="muted"></p></div>';document.body.appendChild(lockScreen);
+    $('#financeUnlock').onclick=unlock;
+    $('#financePinInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
     b.onclick=()=>ctx.go('finance');
     Object.entries(labels).forEach(([k,v])=>{const x=document.createElement('button');x.dataset.tab=k;x.textContent=v;$('#financeTabs').appendChild(x);x.onclick=()=>show(k);});
   }
@@ -58,11 +61,19 @@
     $('#pinLock')?.addEventListener('click',()=>lock());
     $('#checkUpdate')?.addEventListener('click',()=>window.open('https://github.com/sarenkaido/drafter/releases/latest','_blank','noopener'));
   }
-  async function lock(){
-    const s=ctx.data.settings;if(!s.pinHash){alert('ابتدا رمز برنامه را تنظیم کنید.');return;}
-    const pin=prompt('رمز ورود دفتر:');if(pin===null)return;
+  async function verifyPin(pin){
+    const s=ctx.data.settings;if(!s.pinHash||!/^\\d{4,12}$/.test(pin))return false;
     const salt=new Uint8Array(s.pinSalt.split(',').map(Number));const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);
-    if(Array.from(new Uint8Array(bits)).join(',')!==s.pinHash){alert('رمز اشتباه است.');return;}alert('قفل آزمایشی باز شد.');
+    return Array.from(new Uint8Array(bits)).join(',')===s.pinHash;
+  }
+  async function lock(){
+    if(!ctx.data.settings.pinHash){alert('ابتدا رمز برنامه را تنظیم کنید.');return;}
+    $('#financeLockScreen').classList.add('visible');$('#financePinInput').value='';$('#financePinInput').focus();
+  }
+  async function unlock(){
+    const ok=await verifyPin($('#financePinInput').value);
+    if(!ok){$('#financePinError').textContent='رمز اشتباه است.';$('#financePinInput').value='';return;}
+    $('#financeLockScreen').classList.remove('visible');$('#financePinError').textContent='';
   }
   function init(context){ctx=context;mount();}
   function render(){show(active);}
