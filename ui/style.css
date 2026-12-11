@@ -541,3 +541,11 @@ select {
 .welcome .cur-pick { justify-content: stretch; }
 .welcome .cur-pick select { flex: 1; }
 .btn.wide { flex: 1; justify-content: center; }
+
+/* Finance tools */
+.finance-tabs{display:flex;gap:6px;flex-wrap:wrap;overflow-x:auto}
+.finance-tabs button{border:1px solid var(--border);background:transparent;color:var(--text);padding:8px 12px;border-radius:10px;white-space:nowrap}
+.finance-tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.table-wrap{overflow-x:auto}
+#financePanel .table{min-width:650px}
+#financePanel .btn{padding:6px 10px;font-size:12px}
